@@ -12,6 +12,19 @@ jobs:
       - uses: actions/checkout@v4
       - name: Remove duplicate files
         run: find . -name '*_2.*' -type f -delete
+      - name: Fix Kotlin version mismatch
+        run: |
+          cat > force.init.gradle <<'EOF'
+          allprojects {
+              configurations.all {
+                  resolutionStrategy {
+                      force 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1'
+                      force 'org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.1'
+                      force 'org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.8.1'
+                  }
+              }
+          }
+          EOF
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -20,7 +33,7 @@ jobs:
         with:
           gradle-version: '8.9'
       - name: Build debug APK
-        run: gradle assembleDebug --stacktrace
+        run: gradle -I force.init.gradle assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: LiveBoxPro-APK
