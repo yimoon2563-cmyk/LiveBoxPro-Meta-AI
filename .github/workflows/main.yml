@@ -14,9 +14,12 @@ jobs:
         run: |
           find . -type f -regex '.*_[0-9]+\..*' -delete
           find . -type f -regex '.* ([0-9]+)\..*' -delete
-          echo "--- files left ---"
-          find app/src -type f | sort
-      - name: Fix Kotlin version mismatch
+      - name: Upgrade Kotlin to 2.2.20
+        run: |
+          grep -rl '2\.0\.2[01]' --include='*.gradle' --include='*.gradle.kts' --include='*.toml' . | xargs -r sed -i 's/2\.0\.21/2.2.20/g; s/2\.0\.20/2.2.20/g'
+          echo "--- kotlin versions now ---"
+          grep -rn 'kotlin' --include='*.toml' --include='*.gradle' --include='*.gradle.kts' . | head -30
+      - name: Fix version mismatch
         run: |
           cat > force.init.gradle <<'EOF'
           allprojects {
@@ -25,9 +28,9 @@ jobs:
                       force 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1'
                       force 'org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.1'
                       force 'org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.8.1'
-                      force 'org.jetbrains.kotlin:kotlin-stdlib:2.0.21'
-                      force 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.0.21'
-                      force 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.0.21'
+                      force 'org.jetbrains.kotlin:kotlin-stdlib:2.2.20'
+                      force 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.2.20'
+                      force 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.2.20'
                   }
               }
           }
