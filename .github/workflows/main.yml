@@ -11,7 +11,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Remove duplicate files
-        run: find . -name '*_2.*' -type f -delete
+        run: |
+          find . -type f -regex '.*_[0-9]+\..*' -delete
+          find . -type f -regex '.* ([0-9]+)\..*' -delete
+          echo "--- files left ---"
+          find app/src -type f | sort
       - name: Fix Kotlin version mismatch
         run: |
           cat > force.init.gradle <<'EOF'
